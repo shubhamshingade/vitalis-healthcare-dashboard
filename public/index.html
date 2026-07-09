@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Vitalis — AI Patient Engagement &amp; Doctor Management</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+
+<div class="app-shell">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 40 40" width="30" height="30">
+        <circle cx="20" cy="20" r="18" fill="none" stroke="var(--teal)" stroke-width="2.5"/>
+        <path d="M6 20 H14 L17 11 L23 29 L26 20 H34" fill="none" stroke="var(--coral)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div class="brand-text">
+        <span class="brand-name">Vitalis</span>
+        <span class="brand-sub">Patient &amp; Doctor OS</span>
+      </div>
+    </div>
+
+    <nav class="role-nav">
+      <span class="nav-label">Dashboards</span>
+      <button class="nav-item active" data-view="admin">
+        <span class="nav-dot"></span> Hospital Admin
+      </button>
+      <button class="nav-item" data-view="doctor">
+        <span class="nav-dot"></span> Doctor
+      </button>
+      <button class="nav-item" data-view="ceo">
+        <span class="nav-dot"></span> CEO / Executive
+      </button>
+    </nav>
+
+    <div class="agent-widget">
+      <span class="nav-label">WhatsApp AI Agent</span>
+      <div class="agent-box">
+        <div id="agentLog" class="agent-log">
+          <div class="agent-msg bot">Hi, I'm the Vitalis AI Agent. Ask me about appointments, timings, or prescriptions.</div>
+        </div>
+        <form id="agentForm" class="agent-form">
+          <input id="agentInput" type="text" placeholder="Type a message…" autocomplete="off" />
+          <button type="submit" aria-label="Send">→</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="sidebar-foot">
+      <div class="pulse-mini">
+        <svg viewBox="0 0 120 24" preserveAspectRatio="none" class="pulse-svg">
+          <polyline class="pulse-line" points="0,12 20,12 26,4 32,20 38,12 50,12 56,2 62,22 68,12 120,12" />
+        </svg>
+      </div>
+      <span class="foot-text">System status: <strong>All services operational</strong></span>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+
+    <header class="topbar">
+      <div class="topbar-left">
+        <h1 id="viewTitle">Hospital Admin Dashboard</h1>
+        <p id="viewSubtitle" class="subtitle">Live snapshot across appointments, emergencies, complaints and revenue.</p>
+      </div>
+      <div class="topbar-right">
+        <div id="doctorSelectWrap" class="doctor-select-wrap hidden">
+          <label for="doctorSelect">Viewing as</label>
+          <select id="doctorSelect"></select>
+        </div>
+        <div class="today-chip">09 Jul 2026</div>
+      </div>
+    </header>
+
+    <!-- ADMIN VIEW -->
+    <section class="view" id="view-admin">
+      <div class="stat-grid" id="adminStats"></div>
+
+      <div class="panel-grid">
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Revenue by Department</h3>
+            <span class="panel-tag">FR-08 · Performance Engine</span>
+          </div>
+          <canvas id="chartRevenueDept" height="220"></canvas>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Complaints by Status</h3>
+            <span class="panel-tag">FR-07 · Escalation Engine</span>
+          </div>
+          <canvas id="chartComplaintStatus" height="220"></canvas>
+        </div>
+      </div>
+
+      <div class="panel-grid two-thirds">
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Recent Appointments</h3>
+            <span class="panel-tag">UC-01 · UC-02</span>
+          </div>
+          <div class="table-wrap">
+            <table id="tblAppointments"></table>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Active Emergency Alerts</h3>
+            <span class="panel-tag">UC-04 · Critical</span>
+          </div>
+          <div id="alertList" class="alert-list"></div>
+          <form id="alertForm" class="mini-form">
+            <select id="alertPatient"></select>
+            <select id="alertType">
+              <option>Cardiac</option><option>Respiratory</option><option>Fall/Injury</option><option>Critical Vitals</option>
+            </select>
+            <select id="alertSeverity">
+              <option>Critical</option><option>High</option><option>Moderate</option>
+            </select>
+            <button type="submit">Trigger Alert</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h3>Recent Complaints</h3>
+          <span class="panel-tag">UC-05</span>
+        </div>
+        <div class="table-wrap">
+          <table id="tblComplaints"></table>
+        </div>
+        <form id="complaintForm" class="mini-form">
+          <select id="cmpPatient"></select>
+          <select id="cmpCategory"><option>Doctor</option><option>Staff</option><option>Service</option></select>
+          <select id="cmpTarget"></select>
+          <input id="cmpDescription" type="text" placeholder="Complaint description…" />
+          <button type="submit">Submit Complaint</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- DOCTOR VIEW -->
+    <section class="view hidden" id="view-doctor">
+      <div class="stat-grid" id="doctorStats"></div>
+
+      <div class="panel-grid">
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Today's Appointments</h3>
+            <span class="panel-tag">FR-01</span>
+          </div>
+          <div class="table-wrap">
+            <table id="tblDoctorAppointments"></table>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Performance Trend</h3>
+            <span class="panel-tag">FR-08 · 6-month</span>
+          </div>
+          <canvas id="chartDoctorTrend" height="220"></canvas>
+        </div>
+      </div>
+
+      <div class="panel-grid">
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Patient Satisfaction</h3>
+            <span class="panel-tag">FR-08</span>
+          </div>
+          <canvas id="chartDoctorRating" height="200"></canvas>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Rewards &amp; Certificates</h3>
+            <span class="panel-tag">FR-09</span>
+          </div>
+          <div id="rewardList" class="reward-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CEO VIEW -->
+    <section class="view hidden" id="view-ceo">
+      <div class="stat-grid" id="ceoStats"></div>
+
+      <div class="panel-grid">
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Complaint Trends &amp; Resolution</h3>
+            <span class="panel-tag">CEO Dashboard</span>
+          </div>
+          <canvas id="chartComplaintTrend" height="220"></canvas>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Revenue Analytics &amp; Forecast</h3>
+            <span class="panel-tag">Projection</span>
+          </div>
+          <canvas id="chartRevenueForecast" height="220"></canvas>
+        </div>
+      </div>
+
+      <div class="panel-grid">
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Doctor Performance Rankings</h3>
+            <span class="panel-tag">Hospital-wide</span>
+          </div>
+          <div class="table-wrap">
+            <table id="tblRankings"></table>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Department Comparison</h3>
+            <span class="panel-tag">Avg. performance score</span>
+          </div>
+          <canvas id="chartDeptComparison" height="220"></canvas>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="/js/app.js"></script>
+</body>
+</html>
